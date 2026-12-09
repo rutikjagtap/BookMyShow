@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS bms_show_seat(
                                             show_id BIGINT NOT NULL,
                                             physical_seat_id BIGINT NOT NULL,
                                             price_rupees INT NOT NULL,
+                                            status VARCHAR(12) NOT NULL DEFAULT 'AVAILABLE',
                                             UNIQUE(show_id, physical_seat_id),
     FOREIGN KEY (show_id) REFERENCES bms_show(id),
     FOREIGN KEY (physical_seat_id) REFERENCES bms_theatre_seat(id)
@@ -65,4 +66,21 @@ CREATE TABLE IF NOT EXISTS bms_booking(
     created_at BIGINT NOT NULL,
     FOREIGN KEY(customer_id) REFERENCES bms_customer(id),
     FOREIGN KEY(show_id) REFERENCES bms_show(id)
+    );
+
+CREATE TABLE IF NOT EXISTS bms_booking_line(
+    booking_ref CHAR(36) NOT NULL,
+    show_seat_id BIGINT NOT NULL,
+    price_rupees INT NOT NULL,
+    PRIMARY KEY (booking_ref, show_seat_id),
+    FOREIGN KEY (booking_ref) REFERENCES bms_booking(ref),
+    FOREIGN KEY (show_seat_id) REFERENCES bms_show_seat(id)
+    );
+
+CREATE TABLE IF NOT EXISTS bms_claim(
+    seat_id BIGINT PRIMARY KEY,
+    ref CHAR(36) NOT NULL,
+    deadline BIGINT NOT NULL,
+    FOREIGN KEY (seat_id) REFERENCES bms_show_seat(id),
+    FOREIGN KEY (ref) REFERENCES bms_booking(ref)
     );
