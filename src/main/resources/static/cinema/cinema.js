@@ -230,7 +230,7 @@ async function loadMovies() {
 // Convert the backend showtime into a JavaScript Date using the IST offset.
 function screeningDate(show) {
     // startAt is a local showtime supplied by the backend. Interpret it as IST.
-    return new Date(show.startAt + "+05:30");
+    return new Date(show.startsAt + "+05:30");
 }
 
 // Invalidate earlier seat requests, clear the selection, and hide the old seat map.
@@ -295,7 +295,7 @@ async function loadShows(movie) {
         const byDate = new Map();
         for (const show of puneShows) {
             // YYYY-MM-DD portion of a showtime.
-            const dateKey = show.startAt.slice(0, 10);
+            const dateKey = show.startsAt.slice(0, 10);
             if (!byDate.has(dateKey)) byDate.set(dateKey, []);
             byDate.get(dateKey).push(show);
         }
@@ -399,7 +399,7 @@ async function loadSeatMap(show, preserveHoldMessage = false) {
     document.getElementById("seat-section").hidden = false;
     content.hidden = true;
     status.textContent = "Loading seat";
-    detail.textContent = show.theatre + " . " + show.startAt.replace("T", " ") + " IST";
+    detail.textContent = show.theatre + " . " + show.startsAt.replace("T", " ") + " IST";
 
     try {
         const map = await getJson("/bms/shows/" + show.id + "/seat");
@@ -529,7 +529,7 @@ holdForm.addEventListener("submit", async (event) => {
     try {
         const hold = await BookingApi.request("/bms/shows/" + show.id + "/holds", {
             customerId: Number(customerId),
-            showSeatIds: Array.from(selectedSeats.keys())
+            showSeatId: Array.from(selectedSeats.keys())
         });
         window.location.assign(BookingApi.href(hold.ref, customerId));
     } catch (error) {

@@ -1,6 +1,7 @@
 package com.acciojobs.bookmyshow.Service;
 
 import com.acciojobs.bookmyshow.entity.BmsShowSeat;
+import com.acciojobs.bookmyshow.entity.BmsShow;
 import com.acciojobs.bookmyshow.entity.HoldBooking;
 import com.acciojobs.bookmyshow.entity.HoldClaim;
 import com.acciojobs.bookmyshow.entity.HoldLine;
@@ -32,6 +33,7 @@ class SeatHoldServiceTest {
     private final HoldingLineRepository lines = mock(HoldingLineRepository.class);
     private final HoldClaimRepository claims = mock(HoldClaimRepository.class);
     private final BmsShowSeat seat = mock(BmsShowSeat.class);
+    private final BmsShow show = mock(BmsShow.class);
     private SeatHoldService service;
 
     @BeforeEach
@@ -39,6 +41,9 @@ class SeatHoldServiceTest {
         service = new SeatHoldService(showSeats, bookings, lines, claims, customers);
         when(customers.existsById(4L)).thenReturn(true);
         when(showSeats.findForUpdate(25L, 101L)).thenReturn(Optional.of(seat));
+        when(seat.getId()).thenReturn(101L);
+        when(seat.getShow()).thenReturn(show);
+        when(show.getId()).thenReturn(25L);
         when(seat.getPriceRupees()).thenReturn(350);
         when(bookings.countFutureShows(25L)).thenReturn(1L);
         when(bookings.currentTimeMillis()).thenReturn(1_000_000L);
@@ -46,6 +51,15 @@ class SeatHoldServiceTest {
         when(bookings.saveAndFlush(any(HoldBooking.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(lines.save(any(HoldLine.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(claims.save(any(HoldClaim.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    }
+
+    private HoldBooking stubOwnedBooking(String ref, String state){
+        HoldBooking booking = new HoldBooking(ref, 4L, 25L, state, 1_300_000L, 1_000_000L);
+        HoldLine holdLine = new HoldLine(new HoldLineId(ref, 101L), 350, null, seat);
+        when(bookings.existsByRefAndCustomerId(ref, 4L)).thenReturn(true);
+        when(bookings.findByRef(ref)).thenReturn(Optional.of(booking));
+        when(lines.findByIdRefAndBookingCustomerIdOrderByIdSeatIdAsc(ref, 4L)).thenReturn(List.of(holdLine));
+        return booking;
     }
 
     @Test
@@ -71,6 +85,39 @@ class SeatHoldServiceTest {
         when(claims.findForUpdate(101L)).thenReturn(Optional.of(claim));
 
         assertThrows(BmsConflict.class, () -> service.hold(25L, new HoldTypes.Input(4L, List.of(101L))));
+    }
+
+    @Test
+    void cancelsHeldBookingAndReleasesItsClaim(){
+        HoldBooking booking = stubOwnedBooking("held-ref", "HELD");
+
+        HoldTypes.cancellationView result = service.cancel("held-ref", 4L);
+
+        assertEquals("CANCELLED", result.state());
+        assertEquals("CANCELLED", booking.getState());
+        verify(claims).deleteBySeatIdAndRef(101L, "held-ref");
+    }
+
+    @Test
+    void cancelsConfirmedBookingWithoutNeedingAnActiveClaim(){
+        HoldBooking booking = stubOwnedBooking("confirmed-ref", "CONFIRMED");
+
+        HoldTypes.cancellationView result = service.cancel("confirmed-ref", 4L);
+
+        assertEquals("CANCELLED", result.state());
+        assertEquals("CANCELLED", booking.getState());
+        verify(claims, never()).findByRef("confirmed-ref");
+        verify(claims).deleteBySeatIdAndRef(101L, "confirmed-ref");
+    }
+
+    @Test
+    void cancellingAlreadyCancelledBookingIsIdempotent(){
+        stubOwnedBooking("cancelled-ref", "CANCELLED");
+
+        HoldTypes.cancellationView result = service.cancel("cancelled-ref", 4L);
+
+        assertEquals("CANCELLED", result.state());
+        verify(claims, never()).deleteBySeatIdAndRef(101L, "cancelled-ref");
     }
 
     @Test

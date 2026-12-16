@@ -1,6 +1,6 @@
 package com.acciojobs.bookmyshow.controller;
 
-import com.acciojobs.bookmyshow.Service.ReadService;
+import com.acciojobs.bookmyshow.Service.ShowReadService;
 import com.acciojobs.bookmyshow.model.ShowTypes;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,17 +16,17 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ShowReadApi {
 
-    private final ReadService service;
+    private final ShowReadService service;
 
     @GetMapping
     public List<ShowTypes.View> showsForMovie(@RequestParam long movieId) {
 
-        return service.showsForMovie(movieId);
+        return service.forMovie(movieId);
     }
 
     @GetMapping("/{showId}/seat")
     public ShowTypes.MapView seatsForShow(@PathVariable long showId) {
 
-        return service.seatsForShow(showId);
+        return service.seatMap(showId);
     }
 }

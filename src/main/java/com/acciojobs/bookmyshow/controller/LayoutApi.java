@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/bms/seats")
+@RequestMapping({"/bms/seats", "/bms/theatres", "/bms/theatre"})
 @RequiredArgsConstructor
 public class LayoutApi {
 

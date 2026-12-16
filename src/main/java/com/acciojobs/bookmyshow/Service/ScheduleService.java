@@ -53,7 +53,7 @@ public class ScheduleService {
         // Get a seat layout for specific theter
         List<BmsSeat> seats = layout.findByTheatreIdOrderByLabelAsc(input.theatreId());
         if(seats.isEmpty()){
-            throw new BmsConflict("Initialize the theatre first");
+            throw new BmsConflict("Initialize seats for theatre " + input.theatreId() + " first");
         }
 
         // creat a show

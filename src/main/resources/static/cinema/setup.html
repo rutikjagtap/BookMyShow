@@ -44,6 +44,7 @@
         <form class="ticket setup-form" id="create-layout">
             <h2>Seat layout</h2>
             <label>Theatre ID<input name="theatreId" type="number" min="1" step="1" required></label>
+            <p class="field-hint">Initialize seats separately for each theatre before creating its screenings.</p>
             <button class="ticket-button" type="submit">Initialize seats</button>
             <p class="ticket-message" role="status"></p>
         </form>
@@ -53,7 +54,13 @@
                 <label>Movie ID<input name="movieId" type="number" min="1" step="1" required></label>
                 <label>Theatre ID<input name="theatreId" type="number" min="1" step="1" required></label>
             </div>
-            <label>Showtime (IST)<input name="startsAt" type="datetime-local" required></label>
+            <label>
+                Showtime (IST)
+                <input name="startsAt" type="datetime-local" required>
+                <small class="field-hint">
+                    Allowed showtimes: 10:00 AM, 2:00 PM, or 6:00 PM only.
+                </small>
+            </label>
             <div class="field-pair">
                 <label>Standard price (₹)<input name="standardPrice" type="number" min="1" step="1" required></label>
                 <label>Premium price (₹)<input name="premiumPrice" type="number" min="1" step="1" required></label>

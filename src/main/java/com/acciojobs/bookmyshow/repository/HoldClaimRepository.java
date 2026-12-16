@@ -21,7 +21,7 @@ public interface HoldClaimRepository extends JpaRepository<HoldClaim, Long> {
 
     // DELETE ANY EXPIRED CLAIMS
     @Modifying
-    @Query(value = "DELETE FROM HoldClaim c WHERE c.seatId = :seatId AND c.deadline IS NOT NULL AND c.deadline <= :now")
+    @Query(value = "DELETE FROM HoldClaim c WHERE c.seatId = :seatId AND c.deadline IS NOT NULL AND c.deadline < :now")
     void deleteExpired(@Param("seatId") long seatId, @Param("now") long now);
 
     // FINDING CLAIMS FOR UPDATES

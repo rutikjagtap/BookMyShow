@@ -16,15 +16,15 @@ public class HoldLine {
     @EmbeddedId
     private HoldLineId id;
 
-    @Column(nullable = false)
+    @Column(name = "price_rupees", nullable = false)
     private int price;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "ref", insertable = false, updatable = false)
+    @JoinColumn(name = "booking_ref", referencedColumnName = "ref", insertable = false, updatable = false)
     private HoldBooking booking;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "seat_id", insertable = false, updatable = false)
+    @JoinColumn(name = "show_seat_id", referencedColumnName = "id", insertable = false, updatable = false)
     private BmsShowSeat showSeat;
 
     public HoldLine(HoldLineId id, int price){

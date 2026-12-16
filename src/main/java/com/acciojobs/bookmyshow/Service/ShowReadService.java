@@ -75,11 +75,14 @@ public class ShowReadService {
         List<ShowTypes.Seat> rows = new ArrayList<>();
         for(BmsShowSeat seat : inventory){
             Status status = seatStatus(claimBySeat.get(seat.getId()), now);
+            if(status == Status.AVAILABLE){
+                available++;
+            }
             rows.add(new ShowTypes.Seat(seat.getId(), seat.getPhysicalSeat().getId(), seat.getPhysicalSeat().getLabel(),
                     seat.getPhysicalSeat().getTier(), seat.getPriceRupees(), status));
         }
 
-        return new ShowTypes.MapView(showId, seatInventory.countAvailable(showId), rows);
+        return new ShowTypes.MapView(showId, available, rows);
     }
 
     private Status seatStatus(HoldClaim claim, long now){

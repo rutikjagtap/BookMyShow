@@ -52,7 +52,7 @@ function initBookingList() {
         list.replaceChildren();
         bookingMessage.textContent = "Loading bookings…";
         try {
-            const bookings = await BookingApi.request("/bms/bookings?customerId=" + encodeURIComponent(customerId));
+            const bookings = await BookingApi.request("/bms/booking?customerId=" + encodeURIComponent(customerId));
             if (request !== requestNumber) return;
             for (const booking of bookings) {
                 list.append(bookingCard(booking, customerId));
@@ -78,7 +78,7 @@ function initBookingDetails() {
     const params = new URLSearchParams(window.location.search);
     const ref = params.get("ref");
     const customerId = params.get("customerId") || BookingApi.customerId();
-    const path = "/bms/bookings/" + encodeURIComponent(ref);
+    const path = "/bms/booking/" + encodeURIComponent(ref);
     const receipt = document.getElementById("booking-details");
     const cancel = document.getElementById("cancel-ticket");
     const note = document.getElementById("ticket-action-note");

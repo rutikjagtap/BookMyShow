@@ -24,7 +24,7 @@ function copyField(formId, name, value) {
     document.getElementById(formId).elements.namedItem(name).value = value;
 }
 
-setupForm("create-movie", () => "/bms/movies", fields => ({
+setupForm("create-movie", () => "/bms/movie", fields => ({
     title: fields.get("title").trim(), durationMinutes: Number(fields.get("durationMinutes"))
 }), movie => {
     copyField("create-screening", "movieId", movie.id);
@@ -39,7 +39,7 @@ setupForm("create-theatre", () => "/bms/theatre", fields => ({
     return "Theatre created · ID " + theatre.id;
 });
 
-setupForm("create-layout", fields => "/bms/theatres/" + encodeURIComponent(fields.get("theatreId")) + "/layout",
+setupForm("create-layout", fields => "/bms/seats/" + encodeURIComponent(fields.get("theatreId")) + "/layout",
     () => ({}), seats => "Layout ready · " + seats.length + " seats");
 
 setupForm("create-screening", () => "/bms/schedule", fields => ({

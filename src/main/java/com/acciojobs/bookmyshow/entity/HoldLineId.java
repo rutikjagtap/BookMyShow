@@ -12,9 +12,9 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode
 public class HoldLineId {
 
-    @Column(length = 36, columnDefinition = "CHAR(36)")
+    @Column(name = "booking_ref",length = 36, columnDefinition = "CHAR(36)")
     private String ref;
 
-    @Column(name = "seat_id")
+    @Column(name = "show_seat_id")
     private long seatId;
 }

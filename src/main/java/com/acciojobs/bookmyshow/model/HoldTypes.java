@@ -39,7 +39,7 @@ public class HoldTypes {
     }
     public record BookingSeaatView(long showSeatId,
                                    String label,
-                                   int priceRepees){
+                                   int priceRupees){
 
     }
 
@@ -48,7 +48,7 @@ public class HoldTypes {
                               String state,
                               Long expireAt,
                               List<BookingSeaatView> seats,
-                              long totalPrice){
+                              long totalRupees){
 
     }
 

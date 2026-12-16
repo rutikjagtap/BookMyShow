@@ -83,77 +83,64 @@ public class SeatHoldService {
 
     }
     public HoldTypes.BookingActionView confirm(String ref, long customerId){
-        if(!bookings.existsByRefAndCustomerId(ref, customerId)){
-            throw new BmsConflict("Seat is already held or booked!");
-        }
 
+        List<HoldLine> ownedSeats = lockOwnedSeats(ref, customerId);
+        List<Long> seatIds = ownedSeats.stream().map(line -> line.getShowSeat().getId()).toList();
         HoldBooking booking = bookings.findByRef(ref).orElseThrow(() -> new BmsMissing("Booking not found!"));
-        List<HoldClaim> bookingClaims = claims.findByRef(ref);
-        if (bookingClaims.isEmpty()){
-            throw new BmsMissing("Claim not found!");
-        }
-        TreeSet<Long> seatIds = new TreeSet<>();
-        for (HoldClaim claim : bookingClaims){
-            seatIds.add(claim.getSeatId());
-        }
-        long showId = booking.getShowId();
-        for (long seatId : seatIds){
-            seats.findForUpdate(showId, seatId).orElseThrow(() ->new BmsMissing("Booking not found!"));
-        }
 
         if("CONFIRMED".equals(booking.getState())){
-            return new HoldTypes.BookingActionView(ref,new ArrayList<>(seatIds),"CONFIRMED");
+            return new HoldTypes.BookingActionView(ref, seatIds, "CONFIRMED");
         }
-        if(!"HELD".equals(booking.getState())){
-            throw new BmsConflict("Seat is already held or booked!");
+        if(!"HELD".equals(booking.getState()) || bookings.countFutureShows(booking.getShowId()) == 0){
+            throw new BmsConflict("This booking cannot be confirmed!");
         }
-        if(bookings.countFutureShows(showId) == 0){
-            throw new BmsConflict("This booking cannot be done. Show already started or hold is inactive");
-        }
+
         for (long seatId : seatIds){
-            if(claims.confirmActiveClaim(seatId,ref) == 0){
+            if(claims.confirmActiveClaim(seatId, ref) == 0){
                 throw new BmsConflict("This booking cannot be done. Show already started or hold is inactive");
             }
         }
         booking.markconfirmed();
-        return new HoldTypes.BookingActionView(ref,new ArrayList<>(seatIds),"CONFIRMED");
+        return new HoldTypes.BookingActionView(ref, seatIds, "CONFIRMED");
     }
 
     public HoldTypes.cancellationView cancel(String ref, long customerId){
-        if(!bookings.existsByRefAndCustomerId(ref, customerId)){
-            throw new BmsConflict("Seat is already held or booked!");
-        }
+        List<HoldLine> ownedSeats = lockOwnedSeats(ref, customerId);
 
+        List<Long> seatIds = ownedSeats.stream().map(line -> line.getShowSeat().getId()).toList();
         HoldBooking booking = bookings.findByRef(ref).orElseThrow(() -> new BmsMissing("Booking not found!"));
-        List<HoldClaim> bookingClaims = claims.findByRef(ref);
-        if (bookingClaims.isEmpty()){
-            throw new BmsMissing("Claim not found!");
-        }
-        TreeSet<Long> seatIds = new TreeSet<>();
-        for (HoldClaim claim : bookingClaims){
-            seatIds.add(claim.getSeatId());
-        }
-        long showId = booking.getShowId();
-        for (long seatId : seatIds){
-            seats.findForUpdate(showId, seatId).orElseThrow(() ->new BmsMissing("Booking not found!"));
-        }
 
         if("CANCELLED".equals(booking.getState())){
-            return new HoldTypes.cancellationView(ref,"CANCELLED");
+            return new HoldTypes.cancellationView(ref, "CANCELLED");
         }
-        if("HELD".equals(booking.getState()) && !"CONFIRMED".equals(booking.getState())){
+        if(!"HELD".equals(booking.getState()) && !"CONFIRMED".equals(booking.getState())){
             throw new BmsConflict("This booking cannot be cancelled!");
         }
-        if(bookings.countFutureShows(showId) == 0){
-            throw new BmsConflict("this show alrady started!");
+        if(bookings.countFutureShows(booking.getShowId()) == 0){
+            throw new BmsConflict("This show has already started!");
         }
 
-        for (long seatId : seatIds){
-            claims.deleteBySeatIdAndRef(seatId, ref);
+        for (HoldLine line : ownedSeats){
+            claims.deleteBySeatIdAndRef(line.getShowSeat().getId(), ref);
         }
         booking.markcancelled();
 
-        return new HoldTypes.cancellationView(ref,"CANCELLED");
+        return new HoldTypes.cancellationView(ref, "CANCELLED");
+    }
+
+    private List<HoldLine> lockOwnedSeats(String ref, long customerId){
+        List<HoldLine> owned = lines.findByIdRefAndBookingCustomerIdOrderByIdSeatIdAsc(ref, customerId);
+
+        if(owned.isEmpty()){
+            throw new BmsMissing("Booking not found");
+        }
+
+        for (HoldLine line : owned){
+            seats.findForUpdate(line.getShowSeat().getShow().getId(), line.getShowSeat().getId())
+                    .orElseThrow(() -> new BmsMissing("ShowSeats not found"));
+        }
+
+        return owned;
     }
     public List<HoldTypes.BookingListItem> listBookings(long customerId){
         long now = bookings.currentTimeMillis();
