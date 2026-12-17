@@ -80,6 +80,7 @@ function initBookingDetails() {
     const customerId = params.get("customerId") || BookingApi.customerId();
     const path = "/bms/booking/" + encodeURIComponent(ref);
     const receipt = document.getElementById("booking-details");
+    const confirmButton = document.getElementById("confirm-ticket");
     const cancel = document.getElementById("cancel-ticket");
     const note = document.getElementById("ticket-action-note");
     const actions = document.getElementById("ticket-actions");
@@ -95,6 +96,8 @@ function initBookingDetails() {
         renderState(document.getElementById("ticket-state"), booking.state);
         document.getElementById("ticket-show").textContent = "#" + booking.showId;
         const held = booking.state === "HELD";
+        const confirmed = booking.state === "CONFIRMED";
+        const expired = booking.state === "EXPIRED";
         document.getElementById("ticket-expiry-row").hidden = !held;
         document.getElementById("ticket-expiry").textContent = held
             ? bookingDate.format(booking.expiresAt) + " IST" : "";
@@ -112,15 +115,13 @@ function initBookingDetails() {
         }
         document.getElementById("ticket-total").textContent = bookingMoney.format(booking.totalRupees);
 
-        const single = booking.seats.length === 1;
-        const confirmed = booking.state === "CONFIRMED";
-        cancel.hidden = !(single && (held || confirmed));
-        cancel.textContent = held ? "Cancel hold" : "Cancel booking";
-        note.textContent = held
-            ? (single ? "Confirmation will be added in the next offline class."
-                : "Group confirmation and cancellation will be added in the next offline class.")
-            : (!single && confirmed ? "Group cancellation will be added in the next offline class." : "");
-        actions.hidden = cancel.hidden && !note.textContent;
+        confirmButton.hidden = !held;
+        cancel.hidden = !(held || confirmed || expired);
+        cancel.textContent = held ? "Cancel hold" : confirmed ? "Cancel booking" : "Clear expired hold";
+        note.textContent = held ? "Confirm this booking to book the selected seats."
+            : expired ? "This hold has expired and cannot be confirmed. Select seats again to create a new hold."
+                : "";
+        actions.hidden = !held && !confirmed && !expired;
         receipt.hidden = false;
     }
 
@@ -135,16 +136,34 @@ function initBookingDetails() {
         }
     }
 
+    function setActionButtonsDisabled(disabled) {
+        confirmButton.disabled = disabled;
+        cancel.disabled = disabled;
+    }
+
+    confirmButton.addEventListener("click", async () => {
+        if (!window.confirm("Confirm this booking and book the selected seats?")) return;
+        setActionButtonsDisabled(true);
+        try {
+            await BookingApi.request(path + "/confirm", { customerId: Number(customerId) });
+            await loadDetails();
+        } catch (error) {
+            bookingMessage.textContent = error.message;
+        } finally {
+            setActionButtonsDisabled(false);
+        }
+    });
+
     cancel.addEventListener("click", async () => {
-        if (!window.confirm("Release this seat?")) return;
-        cancel.disabled = true;
+        if (!window.confirm("Cancel this booking and release its seats?")) return;
+        setActionButtonsDisabled(true);
         try {
             await BookingApi.request(path + "/cancel", { customerId: Number(customerId) });
             await loadDetails();
         } catch (error) {
             bookingMessage.textContent = error.message;
         } finally {
-            cancel.disabled = false;
+            setActionButtonsDisabled(false);
         }
     });
     void loadDetails();

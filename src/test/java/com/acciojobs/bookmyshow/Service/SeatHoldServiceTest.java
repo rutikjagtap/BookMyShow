@@ -88,6 +88,19 @@ class SeatHoldServiceTest {
     }
 
     @Test
+    void confirmsHeldBookingAndMakesItsSeatBooked() {
+        HoldBooking booking = stubOwnedBooking("held-ref", "HELD");
+        when(claims.confirmActiveClaim(101L, "held-ref")).thenReturn(1);
+
+        HoldTypes.BookingActionView result = service.confirm("held-ref", 4L);
+
+        assertEquals("CONFIRMED", result.state());
+        assertEquals(List.of(101L), result.showseatIds());
+        assertEquals("CONFIRMED", booking.getState());
+        verify(claims).confirmActiveClaim(101L, "held-ref");
+    }
+
+    @Test
     void cancelsHeldBookingAndReleasesItsClaim(){
         HoldBooking booking = stubOwnedBooking("held-ref", "HELD");
 

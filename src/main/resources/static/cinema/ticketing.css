@@ -70,3 +70,25 @@
     .ticket-band, .ticket-meta { padding: 16px; }
     .ticket-seats th, .ticket-seats td { padding-inline: 16px; }
 }
+
+.ticketing-page { padding-bottom: 56px; }
+.ticketing-heading { margin: 20px 0 28px; }
+.ticketing-heading h1 { color: var(--ink); }
+.ticket { border-color: var(--line); border-radius: 17px; background: #fff; box-shadow: 0 10px 28px rgba(45, 28, 39, .05); }
+.customer-picker { width: fit-content; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+.customer-picker input, .hold-form input, .setup-form input { border-color: var(--line); border-radius: 10px; }
+.customer-picker input:focus, .hold-form input:focus, .setup-form input:focus { border-color: var(--accent); outline: 3px solid rgba(217, 72, 95, .15); }
+.ticket-row { border-radius: 15px; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.ticket-row:hover { transform: translateY(-2px); border-color: #d99aaa; box-shadow: 0 10px 24px rgba(71, 31, 51, .08); }
+.ticket-band { background: linear-gradient(120deg, #241522, #762444); }
+.ticket-actions { background: #fff; }
+.setup-form { gap: 13px; padding: 21px; }
+.setup-form h2 { color: var(--ink); }
+.field-hint { color: var(--muted); }
+.state-pill { border: 1px solid transparent; }
+
+@media (max-width: 620px) {
+    .ticketing-heading { margin-top: 12px; }
+    .customer-picker { width: 100%; align-items: stretch; }
+    .customer-picker input { max-width: none; }
+}
