@@ -6,7 +6,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public class CustomerTypes {
-    public record Input(@NotBlank @Size(max=120) String name, @NotBlank @Email @Size String email) {
+    public record Input(@NotBlank @Size(max=120) String name, @NotBlank @Email @Size(max=120) String email,
+                        @NotBlank @Size(min=8, max=72) String password) {
 
     }
     public record View(Long id,String name,String email){

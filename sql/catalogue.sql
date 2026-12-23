@@ -1,6 +1,6 @@
 
-CREATE DATABASE IF NOT EXISTS bookmyshow;
-USE bookmyshow;
+CREATE DATABASE IF NOT EXISTS Bookmyshow;
+USE Bookmyshow;
 
 -- 1. Movie
 CREATE TABLE IF NOT EXISTS bms_movie (
@@ -13,7 +13,7 @@ CREATE TABLE IF NOT EXISTS bms_movie (
 CREATE TABLE IF NOT EXISTS bms_customer (
                                             id BIGINT PRIMARY KEY AUTO_INCREMENT,
                                             name VARCHAR(120) NOT NULL,
-                                            email VARCHAR(120) NOT NULL
+                                            email VARCHAR(120) NOT NULL UNIQUE
 );
 
 -- 3. Theatre
@@ -98,16 +98,16 @@ CREATE TABLE IF NOT EXISTS bms_booking (
 
 -- 9. Booking Line
 CREATE TABLE IF NOT EXISTS bms_booking_line (
-                                                ref CHAR(36) NOT NULL,
-                                                seat_id BIGINT NOT NULL,
-                                                price INT NOT NULL,
+                                                booking_ref CHAR(36) NOT NULL,
+                                                show_seat_id BIGINT NOT NULL,
+                                                price_rupees INT NOT NULL,
 
-                                                PRIMARY KEY (ref, seat_id),
+                                                PRIMARY KEY (booking_ref, show_seat_id),
 
-                                                FOREIGN KEY (ref)
+                                                FOREIGN KEY (booking_ref)
                                                     REFERENCES bms_booking(ref),
 
-                                                FOREIGN KEY (seat_id)
+                                                FOREIGN KEY (show_seat_id)
                                                     REFERENCES bms_show_seat(id)
 );
 
@@ -115,7 +115,7 @@ CREATE TABLE IF NOT EXISTS bms_booking_line (
 CREATE TABLE IF NOT EXISTS bms_claim (
                                          seat_id BIGINT PRIMARY KEY,
                                          ref CHAR(36) NOT NULL,
-                                         deadline BIGINT NOT NULL,
+                                         deadline BIGINT DEFAULT NULL,
 
                                          FOREIGN KEY (seat_id)
                                              REFERENCES bms_show_seat(id),

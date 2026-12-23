@@ -64,7 +64,7 @@ class SeatHoldServiceTest {
 
     @Test
     void createsTimedHoldForAvailableSeat() {
-        HoldTypes.View result = service.hold(25L, new HoldTypes.Input(4L, List.of(101L)));
+        HoldTypes.View result = service.hold(25L, 4L, new HoldTypes.Input(List.of(101L)));
 
         assertEquals(25L, result.showId());
         assertEquals(List.of(101L), result.showSeatIds());
@@ -84,7 +84,7 @@ class SeatHoldServiceTest {
         HoldClaim claim = mock(HoldClaim.class);
         when(claims.findForUpdate(101L)).thenReturn(Optional.of(claim));
 
-        assertThrows(BmsConflict.class, () -> service.hold(25L, new HoldTypes.Input(4L, List.of(101L))));
+        assertThrows(BmsConflict.class, () -> service.hold(25L, 4L, new HoldTypes.Input(List.of(101L))));
     }
 
     @Test
@@ -104,7 +104,7 @@ class SeatHoldServiceTest {
     void cancelsHeldBookingAndReleasesItsClaim(){
         HoldBooking booking = stubOwnedBooking("held-ref", "HELD");
 
-        HoldTypes.cancellationView result = service.cancel("held-ref", 4L);
+        HoldTypes.CancellationView result = service.cancel("held-ref", 4L);
 
         assertEquals("CANCELLED", result.state());
         assertEquals("CANCELLED", booking.getState());
@@ -115,7 +115,7 @@ class SeatHoldServiceTest {
     void cancelsConfirmedBookingWithoutNeedingAnActiveClaim(){
         HoldBooking booking = stubOwnedBooking("confirmed-ref", "CONFIRMED");
 
-        HoldTypes.cancellationView result = service.cancel("confirmed-ref", 4L);
+        HoldTypes.CancellationView result = service.cancel("confirmed-ref", 4L);
 
         assertEquals("CANCELLED", result.state());
         assertEquals("CANCELLED", booking.getState());
@@ -124,10 +124,21 @@ class SeatHoldServiceTest {
     }
 
     @Test
+    void rejectsCancellationAfterShowStarts(){
+        HoldBooking booking = stubOwnedBooking("started-ref", "CONFIRMED");
+        when(bookings.countFutureShows(25L)).thenReturn(0L);
+
+        assertThrows(BmsConflict.class, () -> service.cancel("started-ref", 4L));
+
+        assertEquals("CONFIRMED", booking.getState());
+        verify(claims, never()).deleteBySeatIdAndRef(101L, "started-ref");
+    }
+
+    @Test
     void cancellingAlreadyCancelledBookingIsIdempotent(){
         stubOwnedBooking("cancelled-ref", "CANCELLED");
 
-        HoldTypes.cancellationView result = service.cancel("cancelled-ref", 4L);
+        HoldTypes.CancellationView result = service.cancel("cancelled-ref", 4L);
 
         assertEquals("CANCELLED", result.state());
         verify(claims, never()).deleteBySeatIdAndRef(101L, "cancelled-ref");
@@ -135,7 +146,7 @@ class SeatHoldServiceTest {
 
     @Test
     void createsHoldForSeatOfRequestedShow() {
-        HoldTypes.View result = service.hold(25L, new HoldTypes.Input(4L, List.of(101L)));
+        HoldTypes.View result = service.hold(25L, 4L, new HoldTypes.Input(List.of(101L)));
 
         assertEquals(25L, result.showId());
         assertEquals(List.of(101L), result.showSeatIds());
@@ -143,7 +154,7 @@ class SeatHoldServiceTest {
 
     @Test
     void rejectsSeatThatDoesNotBelongToRequestedShow() {
-        assertThrows(BmsMissing.class, () -> service.hold(26L, new HoldTypes.Input(4L, List.of(101L))));
+        assertThrows(BmsMissing.class, () -> service.hold(26L, 4L, new HoldTypes.Input(List.of(101L))));
 
         verify(bookings, never()).saveAndFlush(any(HoldBooking.class));
     }

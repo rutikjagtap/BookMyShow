@@ -17,7 +17,7 @@ public class CustomerApi {
         return service.create(input);
     }
 
-    @GetMapping({"/id"})
+    @GetMapping("/{id}")
     public CustomerTypes.View get(@PathVariable("id") long id){
         return service.get(id);
     }

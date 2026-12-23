@@ -14,10 +14,10 @@ function renderState(element, state) {
     element.dataset.state = state;
 }
 
-function bookingCard(booking, customerId) {
+function bookingCard(booking) {
     const link = document.createElement("a");
     link.className = "ticket ticket-row";
-    link.href = BookingApi.href(booking.ref, customerId);
+    link.href = BookingApi.href(booking.ref);
 
     const description = document.createElement("div");
     const title = document.createElement("strong");
@@ -37,59 +37,45 @@ function bookingCard(booking, customerId) {
 }
 
 function initBookingList() {
-    const form = document.getElementById("customer-picker");
-    const input = document.getElementById("lookup-customer");
     const list = document.getElementById("booking-list");
-    const params = new URLSearchParams(window.location.search);
-    input.value = params.get("customerId") || BookingApi.customerId();
     let requestNumber = 0;
 
     async function loadList() {
-        const customerId = input.value;
-        if (!BookingApi.validCustomerId(customerId)) return;
         const request = ++requestNumber;
-        BookingApi.rememberCustomer(customerId);
         list.replaceChildren();
         bookingMessage.textContent = "Loading bookings…";
         try {
-            const bookings = await BookingApi.request("/bms/booking?customerId=" + encodeURIComponent(customerId));
+            const bookings = await BookingApi.request("/bms/booking");
             if (request !== requestNumber) return;
             for (const booking of bookings) {
-                list.append(bookingCard(booking, customerId));
+                list.append(bookingCard(booking));
             }
             bookingMessage.textContent = bookings.length ? "" : "This customer has no bookings.";
         } catch (error) {
-            if (request === requestNumber) bookingMessage.textContent = error.message;
+            if (request === requestNumber) {
+                if (error.status === 401) BookingApi.showSignIn(bookingMessage);
+                else bookingMessage.textContent = error.message;
+            }
         }
     }
 
-    form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        if (!BookingApi.validCustomerId(input.value)) return;
-        const url = new URL(window.location.href);
-        url.searchParams.set("customerId", input.value);
-        history.replaceState(null, "", url);
-        void loadList();
-    });
     void loadList();
 }
 
 function initBookingDetails() {
     const params = new URLSearchParams(window.location.search);
     const ref = params.get("ref");
-    const customerId = params.get("customerId") || BookingApi.customerId();
     const path = "/bms/booking/" + encodeURIComponent(ref);
     const receipt = document.getElementById("booking-details");
     const confirmButton = document.getElementById("confirm-ticket");
     const cancel = document.getElementById("cancel-ticket");
     const note = document.getElementById("ticket-action-note");
     const actions = document.getElementById("ticket-actions");
-    if (!ref || !BookingApi.validCustomerId(customerId)) {
+    if (!ref) {
         bookingMessage.textContent = "Open a booking from My bookings.";
         return;
     }
-    const ownerQuery = "?customerId=" + encodeURIComponent(customerId);
-    document.getElementById("back-to-bookings").href = "./bookings.html" + ownerQuery;
+    document.getElementById("back-to-bookings").href = "./bookings.html";
 
     function render(booking) {
         document.getElementById("ticket-ref").textContent = booking.ref;
@@ -128,11 +114,12 @@ function initBookingDetails() {
     async function loadDetails() {
         bookingMessage.textContent = "Loading booking…";
         try {
-            render(await BookingApi.request(path + ownerQuery));
+            render(await BookingApi.request(path));
             bookingMessage.textContent = "";
         } catch (error) {
             receipt.hidden = true;
-            bookingMessage.textContent = error.status === 404 ? "Booking not found for this customer." : error.message;
+            if (error.status === 401) BookingApi.showSignIn(bookingMessage);
+            else bookingMessage.textContent = error.status === 404 ? "Booking not found for this customer." : error.message;
         }
     }
 
@@ -145,7 +132,7 @@ function initBookingDetails() {
         if (!window.confirm("Confirm this booking and book the selected seats?")) return;
         setActionButtonsDisabled(true);
         try {
-            await BookingApi.request(path + "/confirm", { customerId: Number(customerId) });
+            await BookingApi.request(path + "/confirm", undefined, "POST");
             await loadDetails();
         } catch (error) {
             bookingMessage.textContent = error.message;
@@ -158,7 +145,7 @@ function initBookingDetails() {
         if (!window.confirm("Cancel this booking and release its seats?")) return;
         setActionButtonsDisabled(true);
         try {
-            await BookingApi.request(path + "/cancel", { customerId: Number(customerId) });
+            await BookingApi.request(path + "/cancel", undefined, "POST");
             await loadDetails();
         } catch (error) {
             bookingMessage.textContent = error.message;

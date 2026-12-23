@@ -52,7 +52,4 @@ setupForm("create-screening", () => "/bms/schedule", fields => ({
 
 setupForm("create-customer", () => "/bms/customer", fields => ({
     name: fields.get("name").trim(), email: fields.get("email").trim()
-}), customer => {
-    BookingApi.rememberCustomer(customer.id);
-    return "Demo customer created · ID " + customer.id;
-});
+}), customer => "Demo customer created · ID " + customer.id);

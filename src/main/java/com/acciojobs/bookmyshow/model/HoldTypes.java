@@ -9,10 +9,10 @@ import java.util.List;
 
 public class HoldTypes {
 
-    public record Input(@NotNull @Positive Long customerId, @NotEmpty @Size(max = 8) List<@NotNull @Positive Long> showSeatId){
+    public record Input(@NotEmpty @Size(max = 8) List<@NotNull @Positive Long> showSeatIds){
 
     }
-    public  record SeatPrice(long showseatIds, int priceRupess){
+    public record SeatPrice(long showSeatId, int priceRupees){
 
     }
 
@@ -24,22 +24,19 @@ public class HoldTypes {
 
     }
 
-    public record  BookingActionInput(@NotNull @Positive Long customerId){
+    public record BookingActionView(String ref, List<Long> showseatIds, String state){
 
     }
 
-    public record  BookingActionView(String ref,List<Long> showseatIds , String state){
-
-    }
-    public record cancellationView(String ref,String state){
+    public record CancellationView(String ref,String state){
 
     }
     public record BookingListItem(String ref, long showId, String state, long createdAt){
 
     }
-    public record BookingSeaatView(long showSeatId,
-                                   String label,
-                                   int priceRupees){
+    public record BookingSeatView(long showSeatId,
+                                  String label,
+                                  int priceRupees){
 
     }
 
@@ -47,7 +44,7 @@ public class HoldTypes {
                               long showId,
                               String state,
                               Long expireAt,
-                              List<BookingSeaatView> seats,
+                              List<BookingSeatView> seats,
                               long totalRupees){
 
     }

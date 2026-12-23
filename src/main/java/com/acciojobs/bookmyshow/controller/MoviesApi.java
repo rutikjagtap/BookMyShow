@@ -1,7 +1,7 @@
 package com.acciojobs.bookmyshow.controller;
 
+import com.acciojobs.bookmyshow.Service.BmsMovieCachService;
 import com.acciojobs.bookmyshow.Service.BmsMovieService;
-import com.acciojobs.bookmyshow.entity.BmsMovie;
 import com.acciojobs.bookmyshow.model.MovieTypes;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -14,11 +14,13 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MoviesApi {
     private final BmsMovieService service;
+    private final BmsMovieCachService cache;
 
     @PostMapping
     public MovieTypes.View create(@Valid @RequestBody MovieTypes.Input input) {
-
-        return service.create(input);
+        MovieTypes.View movie = service.create(input);
+        cache.invalidate();
+        return movie;
     }
 
     @GetMapping("/{id}")
@@ -29,7 +31,6 @@ public class MoviesApi {
 
     @GetMapping
     public List<MovieTypes.View> list() {
-
-        return service.list();
+        return cache.list();
     }
 }
