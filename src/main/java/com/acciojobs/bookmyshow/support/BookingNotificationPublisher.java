@@ -25,7 +25,7 @@ public class BookingNotificationPublisher {
 
     @Bean
     NewTopic bookingConfirmedTopic() {
-        return TopicBuilder.name(BookingConfirmed.TOPIC).partitions(3).replicas(1).build();
+        return TopicBuilder.name(BookingConfirmed.TOPIC).partitions(2).replicas(1).build();
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
