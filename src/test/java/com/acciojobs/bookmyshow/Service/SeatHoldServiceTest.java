@@ -2,18 +2,25 @@ package com.acciojobs.bookmyshow.Service;
 
 import com.acciojobs.bookmyshow.entity.BmsShowSeat;
 import com.acciojobs.bookmyshow.entity.BmsShow;
+import com.acciojobs.bookmyshow.entity.BmsCustomer;
+import com.acciojobs.bookmyshow.entity.BmsMovie;
+import com.acciojobs.bookmyshow.entity.BmsSeat;
+import com.acciojobs.bookmyshow.entity.Bmstheatre;
 import com.acciojobs.bookmyshow.entity.HoldBooking;
 import com.acciojobs.bookmyshow.entity.HoldClaim;
 import com.acciojobs.bookmyshow.entity.HoldLine;
 import com.acciojobs.bookmyshow.entity.HoldLineId;
 import com.acciojobs.bookmyshow.exception.BmsConflict;
 import com.acciojobs.bookmyshow.exception.BmsMissing;
+import com.acciojobs.bookmyshow.model.BookingConfirmed;
 import com.acciojobs.bookmyshow.model.HoldTypes;
 import com.acciojobs.bookmyshow.repository.*;
+import org.springframework.context.ApplicationEventPublisher;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,16 +41,30 @@ class SeatHoldServiceTest {
     private final HoldClaimRepository claims = mock(HoldClaimRepository.class);
     private final BmsShowSeat seat = mock(BmsShowSeat.class);
     private final BmsShow show = mock(BmsShow.class);
+    private final BmsCustomer customer = mock(BmsCustomer.class);
+    private final BmsMovie movie = mock(BmsMovie.class);
+    private final Bmstheatre theatre = mock(Bmstheatre.class);
+    private final BmsSeat physicalSeat = mock(BmsSeat.class);
+    private final ApplicationEventPublisher event = mock(ApplicationEventPublisher.class);
     private SeatHoldService service;
 
     @BeforeEach
     void setUp() {
-        service = new SeatHoldService(showSeats, bookings, lines, claims, customers);
+        service = new SeatHoldService(showSeats, bookings, lines, claims, customers, event);
         when(customers.existsById(4L)).thenReturn(true);
+        when(customers.findById(4L)).thenReturn(Optional.of(customer));
+        when(customer.getEmail()).thenReturn("customer@example.com");
         when(showSeats.findForUpdate(25L, 101L)).thenReturn(Optional.of(seat));
         when(seat.getId()).thenReturn(101L);
         when(seat.getShow()).thenReturn(show);
+        when(seat.getPhysicalSeat()).thenReturn(physicalSeat);
+        when(physicalSeat.getLabel()).thenReturn("A1");
         when(show.getId()).thenReturn(25L);
+        when(show.getMovie()).thenReturn(movie);
+        when(movie.getTitle()).thenReturn("Example Movie");
+        when(show.getTheatre()).thenReturn(theatre);
+        when(theatre.getName()).thenReturn("Example Theatre");
+        when(show.getStartsAt()).thenReturn(LocalDateTime.of(2026, 12, 26, 18, 0));
         when(seat.getPriceRupees()).thenReturn(350);
         when(bookings.countFutureShows(25L)).thenReturn(1L);
         when(bookings.currentTimeMillis()).thenReturn(1_000_000L);
@@ -98,6 +119,10 @@ class SeatHoldServiceTest {
         assertEquals(List.of(101L), result.showseatIds());
         assertEquals("CONFIRMED", booking.getState());
         verify(claims).confirmActiveClaim(101L, "held-ref");
+        ArgumentCaptor<BookingConfirmed> eventCaptor = ArgumentCaptor.forClass(BookingConfirmed.class);
+        verify(event).publishEvent(eventCaptor.capture());
+        assertEquals(List.of("A1"), eventCaptor.getValue().seats());
+        assertEquals(350, eventCaptor.getValue().totalRupees());
     }
 
     @Test
