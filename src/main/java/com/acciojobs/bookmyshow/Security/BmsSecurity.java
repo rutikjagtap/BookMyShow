@@ -76,14 +76,14 @@ public class BmsSecurity {
                 .authorizeHttpRequests(routes -> routes
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.GET, "/", "/cinema/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/bms/auth/login", "/bms/customer").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/bms/auth/login", "/bms/customer", "/bms/chat").permitAll()
                         .requestMatchers(HttpMethod.GET, "/bms/movies", "/bms/movies/*",
                                 "/bms/theatre/*", "/bms/shows", "/bms/shows/*/seat").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/bms/movies",  "/bms/theatre",  "/bms/theatres/*/layout",
+                        .requestMatchers(HttpMethod.POST, "/bms/movies",  "/bms/theatre",  "/bms/seats/*/layout",
                                 "/bms/schedule").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/bms/customer/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/bms/shows/*/holds").authenticated()
-                        .requestMatchers("/bms/booking", "/bms/booking/**").authenticated()
+                        .requestMatchers("/bms/bookings", "/bms/bookings/**").authenticated()
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(resource -> resource.jwt(
                         config -> config.jwtAuthenticationConverter(jwt)

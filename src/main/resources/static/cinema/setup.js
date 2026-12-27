@@ -24,7 +24,7 @@ function copyField(formId, name, value) {
     document.getElementById(formId).elements.namedItem(name).value = value;
 }
 
-setupForm("create-movie", () => "/bms/movie", fields => ({
+setupForm("create-movie", () => "/bms/movies", fields => ({
     title: fields.get("title").trim(), durationMinutes: Number(fields.get("durationMinutes"))
 }), movie => {
     copyField("create-screening", "movieId", movie.id);
