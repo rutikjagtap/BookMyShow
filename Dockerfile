@@ -5,6 +5,7 @@ FROM maven:3.9.11-eclipse-temurin-25 AS build
 WORKDIR /app
 
 COPY pom.xml .
+COPY settings.xml /root/.m2/settings.xml
 COPY src ./src
 
 RUN mvn -B -DskipTests package
@@ -19,6 +20,7 @@ COPY start.sh /app/start.sh
 
 RUN sed -i 's/\r$//' /app/start.sh
 
-EXPOSE 8080
+EXPOSE 10000
 
 ENTRYPOINT ["sh", "/app/start.sh"]
+
