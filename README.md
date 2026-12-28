@@ -79,13 +79,25 @@ Interact with the cinema chat assistant to get movie and show-related assistance
 - Prevent conflicting seat reservations through pessimistic database locking.
 - Maintain booking consistency using transactional operations.
 
-### 🤖 AI-Powered Cinema Assistant
-- Cinema chat interface.
-- Spring AI integration.
-- Ollama model integration.
-- LangGraph4j-based conversational workflow.
-- Tool integration for movie and show-related information.
+### 🤖 AI Agent – BookMyShow Cinema Assistant
 
+Implemented an AI-powered conversational agent using Spring AI, Ollama (Qwen3), and LangGraph4j.
+
+**Key capabilities:**
+
+- Understands natural-language movie-related questions.
+- Uses LLM tool calling to decide when application data is required.
+- Integrates Java business tools through Spring AI's `@Tool` annotation.
+- Retrieves movie catalogue information through backend services.
+- Maintains conversation history for contextual follow-up questions.
+- Uses LangGraph4j to orchestrate model, tool execution and response generation.
+- Provides an interactive chat interface directly on the movie discovery page.
+
+**AI Architecture:**
+
+`User → Qwen3 (Ollama) → LangGraph4j → Java Tools → Movie Service → AI Response`
+
+**Technologies:** Spring AI, Ollama, Qwen3, LangGraph4j, Java, Spring Boot.
 ### ⚡ Caching and Event-Driven Integration
 - Redis integration for movie catalogue caching.
 - Apache Kafka integration for booking-confirmation events.
